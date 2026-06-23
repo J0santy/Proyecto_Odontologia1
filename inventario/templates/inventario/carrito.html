@@ -1,0 +1,18 @@
+<div class="container mt-5">
+    <h2>Tu Carrito de Compras</h2>
+    <table class="table">
+        <thead>
+            <tr><th>Producto</th><th>Precio</th></tr>
+        </thead>
+        <tbody>
+            {% for producto in productos %}
+            <tr>
+                <td>{{ producto.nombre }}</td>
+                <td>${{ producto.precio }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <h3>Total: ${{ total }}</h3>
+    <a href="{% url 'lista_productos' %}" class="btn btn-secondary">Seguir comprando</a>
+</div>

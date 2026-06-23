@@ -1,0 +1,29 @@
+/* Estilos globales */
+body {
+    background-color: #f8f9fa;
+    padding-bottom: 50px;
+}
+
+/* Estilo para las tarjetas */
+.card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+/* Estilo para el título principal */
+h1 {
+    color: #0d6efd;
+    font-weight: bold;
+}
+
+/* Animación para stock crítico */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.animate-pulse {
+    animation: pulse 1.5s infinite;
+}
