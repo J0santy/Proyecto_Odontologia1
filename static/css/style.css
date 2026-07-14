@@ -1,29 +1,56 @@
-/* Estilos globales */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap');
+
+:root {
+    --primary-color: #00b894; /* Verde Menta Profesional */
+    --secondary-color: #009475;
+    --bg-color: #f1f8f6;
+    --card-bg: #ffffff;
+    --text-color: #2d3436;
+}
+
 body {
-    background-color: #f8f9fa;
-    padding-bottom: 50px;
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
 }
 
-/* Estilo para las tarjetas */
+.navbar {
+    background: #ffffff !important;
+    border-bottom: 3px solid var(--primary-color) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* Tarjetas */
 .card {
-    border: none;
-    border-radius: 15px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border: none !important;
+    border-radius: 20px !important;
+    box-shadow: 0 15px 30px rgba(0, 184, 148, 0.1);
+    transition: 0.3s;
 }
 
-/* Estilo para el título principal */
-h1 {
-    color: #0d6efd;
-    font-weight: bold;
+.card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 184, 148, 0.2);
 }
 
-/* Animación para stock crítico */
-@keyframes pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.1); }
-    100% { transform: scale(1); }
+/* Botones */
+.btn-primary {
+    background: var(--primary-color) !important;
+    border-radius: 50px !important;
+    padding: 10px 25px !important;
 }
 
-.animate-pulse {
-    animation: pulse 1.5s infinite;
+.btn-primary:hover {
+    background: var(--secondary-color) !important;
+}
+
+/* Descripción oculta */
+.descripcion-prod {
+    display: none;
+    padding: 10px;
+    background: #f9f9f9;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    color: #636e72;
+    margin-top: 10px;
 }

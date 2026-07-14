@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User  # Necesario para vincular el pedido al usuario
 from django.core.exceptions import ValidationError
 
 class Categoria(models.Model):
@@ -24,14 +25,16 @@ class Producto(models.Model):
     def __str__(self):
         return self.nombre
 
-# --- NUEVOS MODELOS PARA EL SISTEMA DE PEDIDOS ---
+# --- MODELOS ACTUALIZADOS ---
 
 class Pedido(models.Model):
+    # Relacionamos el pedido con el usuario que inició sesión
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE) 
     fecha = models.DateTimeField(auto_now_add=True)
     total = models.DecimalField(max_digits=10, decimal_places=2)
     
     def __str__(self):
-        return f"Pedido #{self.id} - Total: ${self.total}"
+        return f"Pedido #{self.id} - {self.usuario.username} - ${self.total}"
 
 class DetallePedido(models.Model):
     pedido = models.ForeignKey(Pedido, related_name='items', on_delete=models.CASCADE)

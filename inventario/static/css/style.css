@@ -1,0 +1,26 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap');
+
+:root {
+    --primary-color: #00877a !important;
+    --accent-color: #00b894 !important;
+    --white: #ffffff !important;
+}
+
+body { font-family: 'Outfit', sans-serif !important; background-color: #f8f9fa !important; }
+
+.custom-navbar {
+    background-color: var(--primary-color) !important;
+    padding: 1rem 0 !important;
+}
+
+.navbar-brand { color: var(--white) !important; font-size: 1.6rem !important; font-weight: 700 !important; }
+
+.btn-outline-light {
+    color: var(--white) !important;
+    border: 1px solid var(--white) !important;
+    border-radius: 8px !important;
+}
+
+.card { border-radius: 20px !important; box-shadow: 0 4px 15px rgba(0,0,0,0.05) !important; border: none !important; }
+.btn-primary { background-color: var(--accent-color) !important; border-radius: 50px !important; border: none !important; }
+.descripcion-prod { padding: 10px; background: #f9f9f9; border-radius: 10px; font-size: 0.9rem; color: #666; margin-top: 10px; }

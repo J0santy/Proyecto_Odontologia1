@@ -4,10 +4,12 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
+    # Panel de control del administrador (solo para ti)
     path('admin/', admin.site.urls),
-    # Conectamos inventario tanto en la raíz como en /productos/
+    
+    # La tienda vive en la raíz ''
+    # Con esto, al entrar a 127.0.0.1:8000/ verás tu catálogo directamente
     path('', include('inventario.urls')), 
-    path('productos/', include('inventario.urls')), 
 ]
 
 if settings.DEBUG:
