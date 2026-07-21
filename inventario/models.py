@@ -12,7 +12,12 @@ class Producto(models.Model):
     precio = models.DecimalField(max_digits=10, decimal_places=2)
     stock = models.IntegerField()
     descripcion = models.TextField(blank=True, null=True)
-    imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
+    
+    # MODIFICACIÓN CLAVE: Usamos CharField en lugar de ImageField estricto. 
+    # Esto te permite subir imágenes locales o pegar directamente URLs de Cloudinary/internet 
+    # sin que Render vuelva a romper las fotos al reiniciar el servidor.
+    imagen = models.CharField(max_length=500, blank=True, null=True)
+    
     # Vinculación dinámica con categorías
     categoria = models.ForeignKey(Categoria, on_delete=models.SET_NULL, null=True, blank=True)
     
