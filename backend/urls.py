@@ -4,13 +4,13 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    # Panel de control del administrador (solo para ti)
+    # Panel de administración
     path('admin/', admin.site.urls),
     
-    # La tienda vive en la raíz ''
-    # Con esto, al entrar a 127.0.0.1:8000/ verás tu catálogo directamente
+    # Rutas de la tienda en la raíz
     path('', include('inventario.urls')), 
 ]
 
+# Configuración para servir archivos multimedia (imágenes) en desarrollo
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

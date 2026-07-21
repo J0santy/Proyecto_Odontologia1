@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-5 text-white" style="max-width: 700px;">
+    <div class="card bg-dark border-info p-4 shadow-lg">
+        <h2 class="text-info titulo-neon mb-4">Finalizar Compra - MediDental</h2>
+        
+        <form method="POST" id="form-checkout">
+            {% csrf_token %}
+            
+            <!-- Tipo de Entrega -->
+            <div class="mb-3">
+                <label for="entrega" class="form-label text-warning fw-bold">Tipo de Entrega:</label>
+                <select name="entrega" id="entrega" class="form-select bg-secondary text-white border-0" onchange="toggleEntrega()">
+                    <option value="tienda">Retiro en Tienda</option>
+                    <option value="domicilio">Envío a Domicilio</option>
+                </select>
+            </div>
+
+            <!-- Sección de Dirección y GPS (Oculta por defecto si es Retiro en Tienda) -->
+            <div class="mb-3 p-3 bg-secondary bg-opacity-25 rounded d-none" id="seccion-domicilio">
+                <label for="direccion" class="form-label text-info">Dirección de Entrega:</label>
+                <div class="input-group mb-2">
+                    <input type="text" name="direccion" id="direccion" class="form-control bg-secondary text-white border-0" placeholder="Calle principal, número y referencia">
+                    <button type="button" class="btn btn-outline-info" onclick="obtenerUbicacionGPS()">📍 Usar GPS</button>
+                </div>
+                <small class="text-muted" id="gps-status">Haz clic en el botón para autocompletar con la ubicación actual de tu dispositivo o escribe tu dirección.</small>
+            </div>
+
+            <!-- Método de Pago -->
+            <div class="mb-4">
+                <label for="pago" class="form-label text-warning fw-bold">Método de Pago:</label>
+                <select name="pago" id="pago" class="form-select bg-secondary text-white border-0" onchange="togglePago()">
+                    <option value="efectivo">Efectivo (Requiere presentar comprobante/factura)</option>
+                    <option value="transferencia">Transferencia Bancaria</option>
+                    <option value="tarjeta">Tarjeta de Crédito / Débito</option>
+                </select>
+            </div>
+
+            <!-- Información Dinámica según el Pago -->
+            <div class="p-3 bg-secondary bg-opacity-10 rounded mb-4 small" id="info-pago">
+                <p class="mb-0 text-light">ℹ️ <strong>Efectivo:</strong> El pedido se procesará y pagará al momento de la entrega o retiro presentando su factura digital.</p>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <a href="{% url 'lista_productos' %}" class="btn btn-outline-light">Cancelar</a>
+                <button type="submit" class="btn btn-success fw-bold px-4">Confirmar y Pagar (${{ total_carrito }})</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Script de JavaScript para Interactividad y Geolocalización -->
+<script>
+function toggleEntrega() {
+    const entrega = document.getElementById('entrega').value;
+    const seccionDomicilio = document.getElementById('seccion-domicilio');
+    if (entrega === 'domicilio') {
+        seccionDomicilio.classList.remove('d-none');
+    } else {
+        seccionDomicilio.classList.add('d-none');
+    }
+}
+
+function togglePago() {
+    const pago = document.getElementById('pago').value;
+    const infoPago = document.getElementById('info-pago');
+    
+    if (pago === 'efectivo') {
+        infoPago.innerHTML = '<p class="mb-0 text-light">ℹ️ <strong>Efectivo:</strong> Conforme a nuestras políticas, el pago en efectivo requiere que el cliente presente su factura para la entrega del pedido.</p>';
+    } else if (pago === 'transferencia') {
+        infoPago.innerHTML = '<p class="text-info fw-bold mb-1">🏦 Datos Bancarios para Transferencia (MediDental Cía. Ltda.):</p>' +
+                             '<p class="mb-1 text-light"><strong>Banco:</strong> Banco Pichincha (Cuenta Corriente)</p>' +
+                             '<p class="mb-1 text-light"><strong>Nro de Cuenta:</strong> 2100458962</p>' +
+                             '<p class="mb-1 text-light"><strong>RUC Empresa:</strong> 0605376001001</p>' +
+                             '<p class="mb-0 text-warning">⚠️ Su pedido quedará en verificación hasta comprobar el comprobante.</p>';
+    } else if (pago === 'tarjeta') {
+        infoPago.innerHTML = '<p class="text-success fw-bold mb-1">💳 Pago Seguro con Tarjeta:</p>' +
+                             '<div class="mb-2"><input type="text" class="form-control form-control-sm bg-secondary text-white border-0" placeholder="Número de Tarjeta (16 dígitos)"></div>' +
+                             '<div class="row g-2">' +
+                             '<div class="col-6"><input type="text" class="form-control form-control-sm bg-secondary text-white border-0" placeholder="MM/AA"></div>' +
+                             '<div class="col-6"><input type="text" class="form-control form-control-sm bg-secondary text-white border-0" placeholder="CVV"></div>' +
+                             '</div>';
+    }
+}
+
+// Función GPS mejorada para evitar bloqueos silenciosos
+function obtenerUbicacionGPS() {
+    const statusText = document.getElementById('gps-status');
+    const inputDireccion = document.getElementById('direccion');
+
+    if (!navigator.geolocation) {
+        statusText.innerHTML = "❌ Tu navegador no soporta geolocalización.";
+        return;
+    }
+
+    statusText.innerHTML = "🔄 Obteniendo ubicación GPS del dispositivo...";
+
+    navigator.geolocation.getCurrentPosition(async (position) => {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        
+        try {
+            const response = await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lon);
+            const data = await response.json();
+            
+            if (data && data.display_name) {
+                inputDireccion.value = data.display_name;
+                statusText.innerHTML = "✅ ¡Ubicación obtenida y dirección rellenada con éxito!";
+            } else {
+                inputDireccion.value = "Lat: " + lat + ", Lon: " + lon;
+                statusText.innerHTML = "✅ Coordenadas GPS obtenidas correctamente.";
+            }
+        } catch (error) {
+            inputDireccion.value = "Lat: " + lat + ", Lon: " + lon;
+            statusText.innerHTML = "⚠️ Ubicación obtenida por coordenadas (Modo seguro).";
+        }
+    }, (error) => {
+        statusText.innerHTML = "⚠️ GPS no disponible. Escribe tu dirección manualmente.";
+    }, { enableHighAccuracy: true, timeout: 10000 });
+}
+</script>
+{% endblock %}

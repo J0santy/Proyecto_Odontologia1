@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-5 text-white" style="max-width: 650px;">
+    <div class="card bg-dark border-info p-4 shadow-lg">
+        <h2 class="text-info text-center mb-4 titulo-neon">{{ titulo }}</h2>
+        
+        <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+            {% csrf_token %}
+            
+            <!-- Recorremos los campos del formulario de forma limpia dándoles clases de Bootstrap -->
+            <div class="mb-3">
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label text-info fw-bold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top border-secondary">
+                <a href="{% url 'gestionar_inventario' %}" class="btn btn-outline-light px-4">Cancelar</a>
+                
+                <div>
+                    {% if form.instance.pk %}
+                        <!-- Botón de baja lógica exigido por el ingeniero -->
+                        <a href="{% url 'eliminar_producto_admin' form.instance.pk %}" class="btn btn-danger px-3 me-2" onclick="return confirm('¿Estás seguro de dar de baja este producto? No se borrará de la base de datos.')">🗑️ Desactivar Producto</a>
+                    {% endif %}
+                    <button type="submit" class="btn btn-success px-4 fw-bold">Guardar Cambios</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Script rápido para asegurar restricciones HTML de valores no negativos -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Buscar campos numéricos (precio y stock) y agregarles min="0" por seguridad
+        const inputsNumericos = document.querySelectorAll('input[type="number"]');
+        inputsNumericos.forEach(input => {
+            input.setAttribute('min', '0');
+            if(input.name.includes('precio')) {
+                input.setAttribute('step', '0.01');
+            }
+        });
+    });
+</script>
+{% endblock %}

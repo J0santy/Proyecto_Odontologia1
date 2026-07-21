@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-4 text-dark" style="max-width: 900px;">
+    
+    <!-- Botones de Acción (Se ocultan al imprimir) -->
+    <div class="d-flex justify-content-between mb-3 no-print">
+        <a href="{% url 'lista_productos' %}" class="btn btn-outline-info">⬅️ Volver a la Tienda</a>
+        <button onclick="window.print()" class="btn btn-success fw-bold">🖨️ Imprimir Factura</button>
+    </div>
+
+    <!-- Contenedor Principal con Estilo Factura Física / RIDE -->
+    <div class="card p-4 shadow bg-white border border-dark rounded-0" id="factura-print">
+        
+        <!-- Cabecera de la Factura -->
+        <div class="row border-bottom border-dark pb-3 mb-3">
+            <div class="col-7">
+                <h3 class="fw-bold m-0 text-dark">MEDIDENTAL SYSTEM</h3>
+                <p class="small text-muted mb-1">Venta de Suministros Odontológicos y Materiales</p>
+                <p class="small mb-1"><strong>Dir Matriz:</strong> Duchicela y Princesa Toa, Riobamba</p>
+                <p class="small mb-1"><strong>Dir Sucursal:</strong> Riobamba, Ecuador</p>
+                <p class="small mb-0"><strong>Obligado a llevar contabilidad:</strong> NO</p>
+            </div>
+            <div class="col-5 border-start border-dark ps-3">
+                <p class="small mb-1"><strong>R.U.C.:</strong> 0605376001001</p>
+                <h5 class="fw-bold text-danger mb-1">FACTURA</h5>
+                <p class="small mb-1"><strong>No.</strong> 001-001-0000{{ pedido.id }}</p>
+                <p class="small mb-1"><strong>NÚMERO DE AUTORIZACIÓN:</strong></p>
+                <p class="small text-muted" style="font-size: 10px; word-break: break-all;">20072026010605376001001200305000000281234567818</p>
+                <p class="small mb-0"><strong>FECHA Y HORA:</strong> {{ pedido.fecha|date:"Y-m-d H:i" }}</p>
+            </div>
+        </div>
+
+        <!-- Datos del Cliente (Estilo Formulario SRI) -->
+        <div class="border border-dark p-2 mb-3 bg-light small">
+            <div class="row mb-1">
+                <div class="col-8"><strong>Razón Social / Nombres y Apellidos:</strong> {{ pedido.usuario.username|title }}</div>
+                <div class="col-4"><strong>Identificación:</strong> <span class="text-danger fw-bold">{{ perfil.cedula|default:"9999999999001" }}</span></div>
+            </div>
+            <div class="row">
+                <div class="col-8"><strong>Dirección:</strong> {{ pedido.direccion_entrega|default:"Riobamba" }}</div>
+                <div class="col-4"><strong>Fecha Emisión:</strong> {{ pedido.fecha|date:"Y-m-d" }}</div>
+            </div>
+        </div>
+
+        <!-- Tabla de Productos Detallada -->
+        <div class="table-responsive mb-3">
+            <table class="table table-bordered border-dark small text-center align-middle">
+                <thead class="table-secondary text-dark">
+                    <tr>
+                        <th>Cod. Principal</th>
+                        <th>Cantidad</th>
+                        <th class="text-start">Descripción</th>
+                        <th>Precio Unitario</th>
+                        <th>Descuento</th>
+                        <th>Precio Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in detalles %}
+                    <tr>
+                        <td>PROD-{{ item.producto.id }}</td>
+                        <td>{{ item.cantidad }}</td>
+                        <td class="text-start">{{ item.producto.nombre }}</td>
+                        <td>${{ item.precio_unitario }}</td>
+                        <td>$0.00</td>
+                        <td class="fw-bold">${% widthratio item.precio_unitario 1 item.cantidad %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Sección Inferior: Información Adicional y Totales -->
+        <div class="row">
+            <div class="col-7">
+                <div class="border border-dark p-2 small mb-2">
+                    <p class="fw-bold mb-1">Información Adicional</p>
+                    <p class="mb-1"><strong>Correo:</strong> {{ pedido.usuario.email }}</p>
+                    <p class="mb-1"><strong>Método de Pago:</strong> {{ pedido.get_metodo_pago_display }}</p>
+                    <p class="mb-0"><strong>Tipo de Entrega:</strong> {{ pedido.get_tipo_entrega_display }}</p>
+                </div>
+                
+                <!-- Forma de pago estilo SRI -->
+                <table class="table table-bordered border-dark small m-0">
+                    <tr class="table-secondary">
+                        <th>Forma de Pago</th>
+                        <th>Valor</th>
+                    </tr>
+                    <tr>
+                        <td>{{ pedido.get_metodo_pago_display }}</td>
+                        <td>${{ pedido.total }}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Totales -->
+            <div class="col-5">
+                <table class="table table-bordered border-dark small m-0">
+                    <tr>
+                        <td><strong>SUBTOTAL 15%</strong></td>
+                        <td class="text-end">${{ pedido.total }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SUBTOTAL NO OBJETO DE IVA</strong></td>
+                        <td class="text-end">$0.00</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SUBTOTAL EXENTO DE IVA</strong></td>
+                        <td class="text-end">$0.00</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SUBTOTAL SIN IMPUESTOS</strong></td>
+                        <td class="text-end">${{ pedido.total }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>DESCUENTO</strong></td>
+                        <td class="text-end">$0.00</td>
+                    </tr>
+                    <tr>
+                        <td><strong>IVA 15%</strong></td>
+                        <td class="text-end">$0.00</td>
+                    </tr>
+                    <tr class="table-secondary fw-bold">
+                        <td>VALOR TOTAL</td>
+                        <td class="text-end text-success">${{ pedido.total }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Estilos CSS para ocultar botones y elementos innecesarios al momento de imprimir -->
+<style>
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    body {
+        background-color: white !important;
+        color: black !important;
+    }
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+}
+</style>
+{% endblock %}

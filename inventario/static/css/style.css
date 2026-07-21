@@ -1,26 +1,105 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
 
-:root {
-    --primary-color: #00877a !important;
-    --accent-color: #00b894 !important;
-    --white: #ffffff !important;
+:root { 
+    --bg-dark: #0a0a0c;
+    --card-bg: #16161a;
+    --neon-blue: #00f2ff;
+    --neon-green: #39ff14;
+    --text-white: #ffffff;
+    --primary-color: #00877a;
 }
 
-body { font-family: 'Outfit', sans-serif !important; background-color: #f8f9fa !important; }
+body { 
+    font-family: 'Outfit', sans-serif !important; 
+    background-color: var(--bg-dark) !important; 
+    color: var(--text-white) !important;
+}
 
-.custom-navbar {
-    background-color: var(--primary-color) !important;
+/* Navbar Futurista */
+.custom-navbar { 
+    background-color: #000 !important;
+    border-bottom: 2px solid var(--neon-blue);
+    box-shadow: 0 0 15px var(--neon-blue);
     padding: 1rem 0 !important;
 }
 
-.navbar-brand { color: var(--white) !important; font-size: 1.6rem !important; font-weight: 700 !important; }
+.navbar-brand h2 { font-weight: 700; color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); }
 
-.btn-outline-light {
-    color: var(--white) !important;
-    border: 1px solid var(--white) !important;
-    border-radius: 8px !important;
+/* Tarjetas */
+.card-prod { 
+    background-color: var(--card-bg) !important;
+    border: 1px solid #333 !important;
+    border-radius: 24px !important;
+    transition: 0.4s !important;
+    color: white;
 }
 
-.card { border-radius: 20px !important; box-shadow: 0 4px 15px rgba(0,0,0,0.05) !important; border: none !important; }
-.btn-primary { background-color: var(--accent-color) !important; border-radius: 50px !important; border: none !important; }
-.descripcion-prod { padding: 10px; background: #f9f9f9; border-radius: 10px; font-size: 0.9rem; color: #666; margin-top: 10px; }
+.card-prod:hover { 
+    border-color: var(--neon-blue) !important;
+    box-shadow: 0 0 20px rgba(0, 242, 255, 0.3) !important;
+}
+
+/* Botones Neón */
+.btn-primary { 
+    background: transparent !important;
+    border: 2px solid var(--neon-blue) !important;
+    color: var(--neon-blue) !important;
+    border-radius: 50px !important;
+    font-weight: 700 !important;
+}
+
+.btn-primary:hover { 
+    background: var(--neon-blue) !important;
+    color: #000 !important;
+}
+
+.descripcion-prod { 
+    background: #1a1a1a;
+    padding: 12px; 
+    border-radius: 12px; 
+    font-size: 0.9rem; 
+    color: #ccc; 
+    border-left: 4px solid var(--neon-blue);
+}
+/* Forzar cambios de color en el catálogo */
+.card-prod {
+    background-color: #16161a !important;
+    color: white !important;
+}
+
+.custom-navbar {
+    background-color: #000 !important;
+}
+
+.precio {
+    color: #39ff14 !important; /* Verde neón para el precio */
+}
+/* Mejora de Tarjetas: Quitamos el borde plano y damos un fondo sutil */
+.card-prod {
+    background: linear-gradient(145deg, #1a1a1f, #16161a) !important;
+    border: 1px solid rgba(0, 242, 255, 0.1) !important;
+    backdrop-filter: blur(10px);
+}
+
+/* Título con más impacto */
+.titulo-neon {
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--neon-green);
+    text-shadow: 0 0 15px var(--neon-green), 0 0 30px rgba(57, 255, 20, 0.4);
+    margin-bottom: 3rem !important;
+}
+
+/* Que las imágenes no se vean "ahogadas" */
+.card-img-top {
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    margin-bottom: 15px;
+}
+.navbar {
+    padding: 10px 0 !important;
+    margin-bottom: 20px;
+}

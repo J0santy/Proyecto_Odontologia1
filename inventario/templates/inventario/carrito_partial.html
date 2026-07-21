@@ -1,0 +1,26 @@
+<div id="carrito-contenido">
+    <ul class="list-group list-group-flush">
+        {% for item in productos_carrito %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <strong>{{ item.producto.nombre }}</strong><br>
+                <small>${{ item.producto.precio }} x {{ item.cantidad }}</small>
+            </div>
+            <div class="btn-group btn-group-sm">
+                <button hx-get="{% url 'modificar_carrito' item.producto.id 'disminuir' %}" hx-target="#carrito-contenido" class="btn btn-outline-secondary">-</button>
+                <button hx-get="{% url 'modificar_carrito' item.producto.id 'aumentar' %}" hx-target="#carrito-contenido" class="btn btn-outline-secondary">+</button>
+                <button hx-get="{% url 'eliminar_del_carrito' item.producto.id %}" hx-target="#carrito-contenido" class="btn btn-outline-danger">X</button>
+            </div>
+        </li>
+        {% empty %}
+        <li class="list-group-item text-center">Tu carrito está vacío.</li>
+        {% endfor %}
+    </ul>
+    <div class="p-3 border-top">
+        <h5>Total: ${{ total_carrito|default:"0" }}</h5>
+        {% if productos_carrito %}
+            <a href="{% url 'finalizar_compra' %}" class="btn btn-primary w-100">Finalizar Compra</a>
+        {% endif %}
+    </div>
+</div>
+<span id="carrito-badge" hx-swap-oob="true" class="badge bg-danger rounded-pill">{{ total_items|default:"0" }}</span>

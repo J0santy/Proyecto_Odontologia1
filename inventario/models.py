@@ -1,40 +1,39 @@
 from django.db import models
-from django.contrib.auth.models import User  # Necesario para vincular el pedido al usuario
-from django.core.exceptions import ValidationError
+from django.contrib.auth.models import User
 
 class Categoria(models.Model):
     nombre = models.CharField(max_length=50)
-
-    def __str__(self):
+    
+    def __str__(self): 
         return self.nombre
 
 class Producto(models.Model):
     nombre = models.CharField(max_length=100)
-    descripcion = models.TextField(blank=True, null=True)
     precio = models.DecimalField(max_digits=10, decimal_places=2)
     stock = models.IntegerField()
-    categoria = models.ForeignKey(Categoria, on_delete=models.CASCADE, null=True)
+    descripcion = models.TextField(blank=True, null=True)
     imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
-
-    def clean(self):
-        if self.stock < 0:
-            raise ValidationError({'stock': "El stock no puede ser negativo."})
-        if self.precio <= 0:
-            raise ValidationError({'precio': "El precio debe ser mayor a cero."})
-
-    def __str__(self):
+    # Vinculación dinámica con categorías
+    categoria = models.ForeignKey(Categoria, on_delete=models.SET_NULL, null=True, blank=True)
+    
+    def __str__(self): 
         return self.nombre
 
-# --- MODELOS ACTUALIZADOS ---
-
 class Pedido(models.Model):
-    # Relacionamos el pedido con el usuario que inició sesión
-    usuario = models.ForeignKey(User, on_delete=models.CASCADE) 
+    ESTADO_CHOICES = [('pendiente', 'Pendiente'), ('pagado', 'Pagado'), ('enviado', 'Enviado'), ('entregado', 'Entregado')]
+    ENTREGA_CHOICES = [('domicilio', 'A Domicilio'), ('tienda', 'Retiro en Tienda')]
+    PAGO_CHOICES = [('efectivo', 'Efectivo'), ('transferencia', 'Transferencia'), ('tarjeta', 'Tarjeta')]
+
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE)
     fecha = models.DateTimeField(auto_now_add=True)
     total = models.DecimalField(max_digits=10, decimal_places=2)
-    
-    def __str__(self):
-        return f"Pedido #{self.id} - {self.usuario.username} - ${self.total}"
+    tipo_entrega = models.CharField(max_length=20, choices=ENTREGA_CHOICES, default='tienda')
+    direccion_entrega = models.TextField(blank=True, null=True)
+    metodo_pago = models.CharField(max_length=20, choices=PAGO_CHOICES, default='efectivo')
+    estado = models.CharField(max_length=20, choices=ESTADO_CHOICES, default='pendiente')
+
+    def __str__(self): 
+        return f"Pedido #{self.id} - {self.usuario.username} - {self.estado}"
 
 class DetallePedido(models.Model):
     pedido = models.ForeignKey(Pedido, related_name='items', on_delete=models.CASCADE)
@@ -43,4 +42,12 @@ class DetallePedido(models.Model):
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
 
     def __str__(self):
-        return f"{self.cantidad} x {self.producto.nombre}"
+        return f"{self.cantidad}x {self.producto.nombre} (Pedido #{self.pedido.id})"
+
+# --- PERFIL DE USUARIO PARA FACTURACIÓN (CÉDULA) ---
+class Perfil(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    cedula = models.CharField(max_length=13, unique=True, null=True, blank=True) # Soporta cédula o RUC
+
+    def __str__(self):
+        return f"{self.user.username} - Cédula: {self.cedula}"

@@ -1,26 +1,56 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="container my-5">
-    <h2 class="text-center fw-bold mb-5" style="color: #00877a;">Catálogo Dental Premium</h2>
+    <h2 class="text-center titulo-neon">Catálogo Dental Premium</h2>
+
+    <!-- Barra de Búsqueda -->
+    <div class="container mb-4">
+        <form method="GET" action="{% url 'lista_productos' %}" class="d-flex justify-content-center">
+            <input type="text" name="q" class="form-control w-50" placeholder="Buscar productos..." value="{{ query|default:'' }}">
+            <button type="submit" class="btn btn-info ms-2">Buscar</button>
+        </form>
+    </div>
+
+    <!-- Barra de Categorías Dinámica -->
+    <div class="container mb-5">
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="{% url 'lista_productos' %}" class="btn btn-outline-info btn-sm">Todos</a>
+            {% for cat in categorias %}
+                <a href="?categoria={{ cat.id }}" class="btn btn-outline-info btn-sm">{{ cat.nombre }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
     <div class="row row-cols-1 row-cols-md-3 g-4">
         {% for producto in productos %}
         <div class="col">
-            <div class="card h-100 p-3">
-                {% if producto.imagen %}<img src="{{ producto.imagen.url }}" class="card-img-top" style="height: 200px; object-fit: contain;">{% endif %}
+            <div class="card card-prod h-100 p-3">
+                {% if producto.imagen %}
+                    <img src="{{ producto.imagen.url }}" class="card-img-top" style="height: 180px; object-fit: contain;">
+                {% endif %}
                 <div class="card-body text-center">
-                    <h5 class="card-title fw-bold" onclick="toggleDesc('d{{producto.id}}')" style="cursor:pointer; color:#00877a;">{{ producto.nombre }} ▾</h5>
-                    <div id="d{{producto.id}}" style="display:none;" class="descripcion-prod mb-2">{{ producto.descripcion|default:"Sin descripción" }}</div>
-                    <p class="precio my-2">${{ producto.precio }}</p>
-                    <span class="badge {% if producto.stock <= 5 %}bg-danger{% else %}bg-success{% endif %} mb-3">Stock: {{ producto.stock }}</span>
-                    <form action="{% url 'agregar_al_carrito' producto.id %}" method="post">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-primary w-100">Agregar al Carrito</button>
-                    </form>
+                    <h5 class="fw-bold mb-3" style="color: var(--neon-blue); cursor: pointer;" onclick="toggleDesc('d{{producto.id}}')">
+                        {{ producto.nombre }} ℹ️
+                    </h5>
+                    <div id="d{{producto.id}}" class="descripcion-prod" style="display: none;">
+                        {{ producto.descripcion|default:"Sin descripción." }}
+                    </div>
+                    <p class="precio fw-bold fs-4 mt-3">${{ producto.precio }}</p>
+                    <p class="text-secondary mb-3">Stock: <strong>{{ producto.stock }}</strong></p>
+                    <button hx-get="{% url 'agregar_al_carrito' producto.id %}" hx-target="#carrito-contenido" class="btn btn-primary w-100 {% if producto.stock <= 0 %}disabled{% endif %}">
+                        {% if producto.stock > 0 %}Agregar al Carrito{% else %}Agotado{% endif %}
+                    </button>
                 </div>
             </div>
         </div>
         {% endfor %}
     </div>
 </div>
-<script>function toggleDesc(id) { var x = document.getElementById(id); x.style.display = (x.style.display === "block") ? "none" : "block"; }</script>
+
+<script>
+    function toggleDesc(id) { 
+        var x = document.getElementById(id); 
+        x.style.display = (x.style.display === "block") ? "none" : "block"; 
+    }
+</script>
 {% endblock %}
