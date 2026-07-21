@@ -26,7 +26,8 @@
         <div class="col">
             <div class="card card-prod h-100 p-3">
                 {% if producto.imagen %}
-                    <img src="{{ producto.imagen.url }}" class="card-img-top" style="height: 180px; object-fit: contain;">
+                    <!-- MODIFICACIÓN: Se elimina .url porque ahora guardamos la URL directa como texto plano -->
+                    <img src="{{ producto.imagen }}" class="card-img-top" style="height: 180px; object-fit: contain;">
                 {% endif %}
                 <div class="card-body text-center">
                     <h5 class="fw-bold mb-3" style="color: var(--neon-blue); cursor: pointer;" onclick="toggleDesc('d{{producto.id}}')">
